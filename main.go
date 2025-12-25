@@ -35,6 +35,7 @@ func main() {
 	}
 
 	createDefaultFolders(*path)
+	organizefolder(*path)
 }
 
 func createDefaultFolders(targetfolder string) {
@@ -53,4 +54,65 @@ func createDefaultFolders(targetfolder string) {
 			}
 		}
 	}
+}
+
+func organizefolder(targetfolder string) {
+
+	files, err := os.ReadDir(targetfolder)
+	checkerr(err)
+
+	noOfFiles := 0
+
+	for _, filesandfolder := range files {
+
+		if !filesandfolder.IsDir() {
+
+			fileinfo, err := filesandfolder.Info()
+			checkerr(err)
+
+			//now we get the full file path
+
+			oldpath := filepath.Join(targetfolder, fileinfo.Name())
+			fileExt := filepath.Ext(oldpath)
+
+			//case to move file based on extension
+
+			switch fileExt {
+
+			case ".png", ".jpg", ".jpeg":
+				newpath := filepath.Join(targetfolder, "Images", fileinfo.Name())
+				err := os.Rename(oldpath, newpath)
+				checkerr(err)
+				noOfFiles++
+			case ".mp4", ".mov", ".avi", ".amv":
+				newpath := filepath.Join(targetfolder, "Videos", fileinfo.Name())
+				err := os.Rename(oldpath, newpath)
+				checkerr(err)
+				noOfFiles++
+			case ".pdf", ".docx", ".csv", ".xlsx":
+				newpath := filepath.Join(targetfolder, "Docs", fileinfo.Name())
+				err := os.Rename(oldpath, newpath)
+				checkerr(err)
+				noOfFiles++
+			case ".mp3", ".wav", ".aac":
+				newpath := filepath.Join(targetfolder, "Music", fileinfo.Name())
+				err := os.Rename(oldpath, newpath)
+				checkerr(err)
+				noOfFiles++
+			default:
+				newpath := filepath.Join(targetfolder, "Others", fileinfo.Name())
+				err := os.Rename(oldpath, newpath)
+				checkerr(err)
+				noOfFiles++
+			}
+		}
+
+	}
+
+	if noOfFiles > 0 {
+		fmt.Printf("%v no of files moved", noOfFiles)
+	} else {
+		fmt.Println("No files moved")
+	}
+
 }
